@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>QCM Physique 6ème</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f9; }
+    h1 { color: #333; }
+    .question { margin-bottom: 20px; }
+    .answers label { display: block; margin: 5px 0; }
+    button { margin-top: 10px; padding: 8px 15px; border: none; background: #007BFF; color: white; border-radius: 5px; cursor: pointer; }
+    button:disabled { background: gray; cursor: not-allowed; }
+    #result { margin-top: 30px; font-size: 18px; font-weight: bold; }
+    .error { margin: 10px 0; padding: 10px; border-left: 4px solid red; background: #ffe5e5; }
+    .correct { color: green; font-weight: bold; }
+    .wrong { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>QCM - Physique niveau 6ème</h1>
+  <div id="quiz"></div>
+  <div id="result"></div>
+
+  <script>
+    // 🔹 Définir les questions de physique
+    const questions = [
+      {
+        question: "Quelle est la source principale de lumière naturelle sur Terre ?",
+        answers: ["La Lune", "Le Soleil", "Les lampadaires", "Les étoiles"],
+        correct: [1]
+      },
+      {
+        question: "Laquelle de ces matières est à l’état gazeux à température ambiante ?",
+        answers: ["Oxygène", "Eau", "Fer", "Glace"],
+        correct: [0]
+      },
+      {
+        question: "Qu’est-ce qui permet de voir un objet ?",
+        answers: ["Parce qu’il est coloré", "Parce qu’il réfléchit ou émet de la lumière", "Parce qu’il est solide", "Parce qu’il bouge"],
+        correct: [1]
+      },
+      {
+        question: "Quels changements d’état concernent l’eau ?",
+        answers: ["Fusion", "Ébullition", "Solidification", "Condensation"],
+        correct: [0,1,2,3]
+      },
+      {
+        question: "Quelle unité sert à mesurer la durée ?",
+        answers: ["Le mètre", "Le kilogramme", "La seconde", "Le litre"],
+        correct: [2]
+      },
+      {
+        question: "Quel objet est une source de lumière artificielle ?",
+        answers: ["La bougie", "Le Soleil", "Une lampe électrique", "Un miroir"],
+        correct: [0,2]
+      },
+      {
+        question: "Un corps flotte sur l’eau si :",
+        answers: ["Sa masse est grande", "Sa masse volumique est plus petite que celle de l’eau", "Il est coloré", "Il est métallique"],
+        correct: [1]
+      },
+      {
+        question: "Quel instrument mesure la température ?",
+        answers: ["Balance", "Thermomètre", "Règle", "Chronomètre"],
+        correct: [1]
+      },
+      {
+        question: "Quand on éloigne une lampe d’un mur, la tâche lumineuse projetée :",
+        answers: ["Devient plus petite", "Devient plus grande", "Ne change pas", "Disparaît"],
+        correct: [1]
+      },
+      {
+        question: "Que transporte une onde sonore ?",
+        answers: ["De la matière", "De l’énergie", "De la lumière", "Des couleurs"],
+        correct: [1]
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userAnswers = []; // stocker les réponses de l'utilisateur
+
+    const quizDiv = document.getElementById("quiz");
+    const resultDiv = document.getElementById("result");
+
+    function loadQuestion() {
+      if (currentQuestion >= questions.length) {
+        showResults();
+        return;
+      }
+
+      const q = questions[currentQuestion];
+      quizDiv.innerHTML = `
+        <div class="question"><strong>Question ${currentQuestion+1}/${questions.length} :</strong> ${q.question}</div>
+        <div class="answers">
+          ${q.answers.map((a, i) => `
+            <label><input type="checkbox" name="answer" value="${i}"> ${a}</label>
+          `).join("")}
+        </div>
+        <button onclick="validateAnswer()">Valider</button>
+      `;
+    }
+
+    function validateAnswer() {
+      const checkboxes = document.querySelectorAll("input[name=answer]:checked");
+      const selected = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+      userAnswers.push(selected);
+
+      const correct = questions[currentQuestion].correct;
+      if (selected.length === correct.length && selected.every(v => correct.includes(v))) {
+        score++;
+      }
+
+      currentQuestion++;
+      loadQuestion();
+    }
+
+    function showResults() {
+      quizDiv.innerHTML = "";
+      resultDiv.innerHTML = `<h2>Votre score : ${score}/${questions.length}</h2>`;
+
+      questions.forEach((q, index) => {
+        const selected = userAnswers[index];
+        const correct = q.correct;
+
+        // comparer
+        const isCorrect = selected.length === correct.length && selected.every(v => correct.includes(v));
+
+        if (!isCorrect) {
+          const userText = selected.length > 0 ? selected.map(i => q.answers[i]).join(", ") : "Aucune réponse";
+          const correctText = correct.map(i => q.answers[i]).join(", ");
+
+          resultDiv.innerHTML += `
+            <div class="error">
+              <strong>Question ${index+1} :</strong> ${q.question}<br>
+              <span class="wrong">Votre réponse : ${userText}</span><br>
+              <span class="correct">Bonne réponse : ${correctText}</span>
+            </div>
+          `;
+        }
+      });
+    }
+
+    // Charger la première question
+    loadQuestion();
+  </script>
+</body>
+</html>
